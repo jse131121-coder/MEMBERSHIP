@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAVE</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#f5f5f5}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#000;color:#fff}
+header .logo{font-weight:bold}
+.container{padding:10px;margin-bottom:70px}
+.card{background:#fff;border-radius:15px;padding:15px;margin-bottom:15px}
+button{border:none;border-radius:8px;padding:6px 10px;cursor:pointer}
+input,textarea{width:100%;padding:8px;margin:5px 0;border-radius:8px;border:1px solid #ccc}
+.tabbar{position:fixed;bottom:0;width:100%;display:flex;background:#fff;border-top:1px solid #ccc}
+.tabbar button{flex:1;padding:15px;background:#fff}
+.hidden{display:none}
+.chat-msg{max-width:70%;padding:10px;border-radius:15px;margin:5px 0}
+.left{background:#000;color:#fff}
+.right{background:#fff;border:1px solid #000;margin-left:auto}
+.chat-bg{background-size:cover;background-position:center}
+.badge{padding:3px 8px;border-radius:10px;color:#fff;font-size:12px}
+.story-img{width:100%;border-radius:10px}
+.round{border-radius:20px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">HAVE</div>
+<div>
+<button onclick="editProfile()">프로필 수정</button>
+<button onclick="logout()">로그아웃</button>
+</div>
+</header>
+
+<div class="container">
+
+<!-- 홈 -->
+<div id="home">
+<div class="card round">
+<h3 id="homeTitle">IVE</h3>
+<img id="homeImage" class="story-img">
+<input type="file" onchange="changeHomeImage(event)">
+</div>
+</div>
+
+<!-- 커뮤니티 -->
+<div id="community" class="hidden">
+<button onclick="toggleWrite()">글쓰기</button>
+<div id="writeBox" class="hidden">
+<textarea id="postText"></textarea>
+<input type="file" id="postImage">
+<button onclick="addPost()">등록</button>
+</div>
+<div id="posts"></div>
+</div>
+
+<!-- 스토리 -->
+<div id="story" class="hidden">
+<input type="file" id="storyImg">
+<input type="text" id="storyTitle">
+<button onclick="addStory()">스토리 업로드</button>
+<div id="storyList"></div>
+</div>
+
+<!-- 채팅 -->
+<div id="chat" class="hidden">
+<div id="chatRooms"></div>
+<div id="chatRoomView" class="hidden">
+<button onclick="backToRooms()">←</button>
+<button onclick="changeChatBg()">방설정</button>
+<div id="chatBox" style="min-height:300px"></div>
+<input id="chatInput">
+<button onclick="sendChat()">전송</button>
+</div>
+</div>
+
+<!-- 편지 -->
+<div id="letter" class="hidden">
+<textarea id="letterText"></textarea>
+<button onclick="sendLetter()">보내기</button>
+<div id="letterList"></div>
+</div>
+
+</div>
+
+<div class="tabbar">
+<button onclick="showTab('home')">홈</button>
+<button onclick="showTab('community')">커뮤니티</button>
+<button onclick="showTab('story')">스토리</button>
+<button onclick="showTab('chat')">채팅</button>
+<button onclick="showTab('letter')">편지</button>
+</div>
+
+<script>
+
+let profile=JSON.parse(localStorage.getItem("profile"))||{name:"팬",badge:"#ff69b4",role:"fan"}
+let posts=JSON.parse(localStorage.getItem("posts"))||[]
+let stories=JSON.parse(localStorage.getItem("stories"))||[]
+let letters=JSON.parse(localStorage.getItem("letters"))||[]
+let chats=JSON.parse(localStorage.getItem("chats"))||{}
+
+function save(){localStorage.setItem("posts",JSON.stringify(posts))
+localStorage.setItem("stories",JSON.stringify(stories))
+localStorage.setItem("letters",JSON.stringify(letters))
+localStorage.setItem("chats",JSON.stringify(chats))
+localStorage.setItem("profile",JSON.stringify(profile))
+}
+
+function showTab(id){
+document.querySelectorAll(".container>div").forEach(e=>e.classList.add("hidden"))
+document.getElementById(id).classList.remove("hidden")
+}
+
+function editProfile(){
+let name=prompt("이름",profile.name)
+let badge=prompt("뱃지 색",profile.badge)
+profile.name=name
+profile.badge=badge
+save()
+}
+
+function logout(){alert("로그아웃 (기능형)")}
+
+function toggleWrite(){document.getElementById("writeBox").classList.toggle("hidden")}
+
+function addPost(){
+let text=document.getElementById("postText").value
+let img=document.getElementById("postImage").files[0]
+let reader=new FileReader()
+reader.onload=function(){
+posts.unshift({text, img:reader.result, author:profile})
+save()
+renderPosts()
+}
+if(img)reader.readAsDataURL(img)
+else{posts.unshift({text, author:profile});save();renderPosts()}
+}
+
+function renderPosts(){
+let box=document.getElementById("posts")
+box.innerHTML=""
+posts.forEach(p=>{
+box.innerHTML+=`<div class='card'>
+<b>${p.author.name}</b>
+<span class='badge' style='background:${p.author.badge}'></span>
+<p>${p.text}</p>
+${p.img?`<img src='${p.img}' width='100%'>`:""}
+<button onclick='commentPost()'>댓글</button>
+</div>`
+})
+}
+renderPosts()
+
+function addStory(){
+let img=document.getElementById("storyImg").files[0]
+let title=document.getElementById("storyTitle").value
+let reader=new FileReader()
+reader.onload=function(){
+stories.unshift({title,img:reader.result})
+save()
+renderStories()
+}
+reader.readAsDataURL(img)
+}
+
+function renderStories(){
+let box=document.getElementById("storyList")
+box.innerHTML=""
+stories.forEach(s=>{
+box.innerHTML+=`<div class='card'>
+<img src='${s.img}' class='story-img'>
+<h4>${s.title}</h4>
+</div>`
+})
+}
+renderStories()
+
+function sendChat(){
+let msg=document.getElementById("chatInput").value
+if(!chats.room)chats.room=[]
+chats.room.push({msg,role:profile.role})
+save()
+renderChat()
+}
+
+function renderChat(){
+let box=document.getElementById("chatBox")
+box.innerHTML=""
+chats.room?.forEach(c=>{
+box.innerHTML+=`<div class='chat-msg ${c.role==="artist"?"left":"right"}'>${c.msg}</div>`
+})
+}
+
+function sendLetter(){
+letters.unshift({text:document.getElementById("letterText").value,from:profile.name})
+save()
+renderLetters()
+}
+
+function renderLetters(){
+let box=document.getElementById("letterList")
+box.innerHTML=""
+letters.forEach(l=>{
+box.innerHTML+=`<div class='card'><b>${l.from}</b><p>${l.text}</p></div>`
+})
+}
+renderLetters()
+
+function changeHomeImage(e){
+let reader=new FileReader()
+reader.onload=function(){
+document.getElementById("homeImage").src=reader.result
+}
+reader.readAsDataURL(e.target.files[0])
+}
+
+</script>
+</body>
+</html>
