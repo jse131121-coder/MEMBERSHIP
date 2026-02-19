@@ -3,219 +3,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HAVE</title>
+<title>SWIVE Clone</title>
+
 <style>
-body{margin:0;font-family:sans-serif;background:#f5f5f5}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#000;color:#fff}
-header .logo{font-weight:bold}
-.container{padding:10px;margin-bottom:70px}
-.card{background:#fff;border-radius:15px;padding:15px;margin-bottom:15px}
-button{border:none;border-radius:8px;padding:6px 10px;cursor:pointer}
-input,textarea{width:100%;padding:8px;margin:5px 0;border-radius:8px;border:1px solid #ccc}
-.tabbar{position:fixed;bottom:0;width:100%;display:flex;background:#fff;border-top:1px solid #ccc}
-.tabbar button{flex:1;padding:15px;background:#fff}
-.hidden{display:none}
-.chat-msg{max-width:70%;padding:10px;border-radius:15px;margin:5px 0}
-.left{background:#000;color:#fff}
-.right{background:#fff;border:1px solid #000;margin-left:auto}
-.chat-bg{background-size:cover;background-position:center}
-.badge{padding:3px 8px;border-radius:10px;color:#fff;font-size:12px}
-.story-img{width:100%;border-radius:10px}
-.round{border-radius:20px}
+body{
+margin:0;
+font-family:Arial;
+background:#9e8fb3;
+color:#111;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px;
+}
+
+.logo{
+background:#333;
+color:#fff;
+padding:8px 12px;
+border-radius:8px;
+font-weight:bold;
+}
+
+.user-info{
+display:flex;
+gap:10px;
+align-items:center;
+}
+
+.badge{
+background:#222;
+color:#fff;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
+}
+
+.logout{
+background:#6f5f9f;
+color:#fff;
+border:none;
+padding:8px 10px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.container{
+padding:20px;
+padding-bottom:100px;
+}
+
+.card{
+background:#fff;
+border-radius:20px;
+padding:15px;
+margin-bottom:20px;
+}
+
+.hidden{display:none;}
+
+.tabbar{
+position:fixed;
+bottom:0;
+width:100%;
+background:#ddd;
+display:flex;
+justify-content:space-around;
+padding:10px 0;
+}
+
+.tabbar button{
+background:none;
+border:none;
+font-size:14px;
+cursor:pointer;
+}
+
+.chat-bubble-left{
+background:#6f5f9f;
+color:#fff;
+padding:10px;
+border-radius:15px;
+margin:5px 0;
+max-width:70%;
+}
+
+.chat-bubble-right{
+background:#fff;
+padding:10px;
+border-radius:15px;
+margin:5px 0;
+margin-left:auto;
+max-width:70%;
+}
+
+.comment-box{
+background:#f3f3f3;
+padding:10px;
+border-radius:10px;
+margin-top:10px;
+}
+
+input,textarea{
+width:100%;
+padding:8px;
+border-radius:10px;
+border:1px solid #ccc;
+margin-top:5px;
+}
+
+button.primary{
+background:#6f5f9f;
+color:#fff;
+border:none;
+padding:8px 12px;
+border-radius:10px;
+cursor:pointer;
+margin-top:8px;
+}
+
+.live-dark{
+background:#000;
+color:#fff;
+min-height:100vh;
+}
 </style>
 </head>
+
 <body>
 
-<header>
-<div class="logo">HAVE</div>
-<div>
-<button onclick="editProfile()">프로필 수정</button>
-<button onclick="logout()">로그아웃</button>
+<div class="topbar">
+<div class="logo">W</div>
+
+<div class="user-info">
+<div class="badge" id="roleBadge">fan</div>
+<div id="email">eu@house.com</div>
+<button class="logout">⤴</button>
 </div>
-</header>
+</div>
 
 <div class="container">
 
-<!-- 홈 -->
+<!-- HOME -->
 <div id="home">
-<div class="card round">
-<h3 id="homeTitle">IVE</h3>
-<img id="homeImage" class="story-img">
-<input type="file" onchange="changeHomeImage(event)">
+<div class="card">
+<h2>CHAE I</h2>
+<img src="https://via.placeholder.com/300x400" width="100%">
 </div>
 </div>
 
-<!-- 커뮤니티 -->
+<!-- COMMUNITY -->
 <div id="community" class="hidden">
-<button onclick="toggleWrite()">글쓰기</button>
-<div id="writeBox" class="hidden">
-<textarea id="postText"></textarea>
-<input type="file" id="postImage">
-<button onclick="addPost()">등록</button>
-</div>
+<h2>COMMUNITY</h2>
 <div id="posts"></div>
 </div>
 
-<!-- 스토리 -->
+<!-- STORY -->
 <div id="story" class="hidden">
-<input type="file" id="storyImg">
-<input type="text" id="storyTitle">
-<button onclick="addStory()">스토리 업로드</button>
+<h2>STORY</h2>
 <div id="storyList"></div>
 </div>
 
-<!-- 채팅 -->
+<!-- CHAT LIST -->
 <div id="chat" class="hidden">
-<div id="chatRooms"></div>
-<div id="chatRoomView" class="hidden">
-<button onclick="backToRooms()">←</button>
-<button onclick="changeChatBg()">방설정</button>
-<div id="chatBox" style="min-height:300px"></div>
-<input id="chatInput">
-<button onclick="sendChat()">전송</button>
+<h2>CHAT</h2>
+<div class="card" onclick="openChat()">
+채채 💜💜
+</div>
+<div class="card" onclick="openChat()">
+CHAE I
 </div>
 </div>
 
-<!-- 편지 -->
+<!-- CHAT ROOM -->
+<div id="chatRoom" class="hidden">
+<button onclick="backChat()">←</button>
+<div id="chatMessages"></div>
+<input id="chatInput" placeholder="메시지를 입력하세요...">
+<button class="primary" onclick="sendMessage()">send</button>
+</div>
+
+<!-- LETTER -->
 <div id="letter" class="hidden">
+<h2>To. 채이</h2>
 <textarea id="letterText"></textarea>
-<button onclick="sendLetter()">보내기</button>
-<div id="letterList"></div>
+<button class="primary" onclick="sendLetter()">보내기</button>
+</div>
+
+<!-- LIVE -->
+<div id="live" class="hidden">
+<h2>LIVE</h2>
+<div class="card" onclick="enterLive()">
+로이데바이
+</div>
+</div>
+
+<!-- LIVE CHAT -->
+<div id="liveRoom" class="hidden live-dark">
+<button onclick="exitLive()">←</button>
+<div id="liveChat"></div>
+<input id="liveInput">
+<button onclick="sendLive()">send</button>
 </div>
 
 </div>
 
 <div class="tabbar">
-<button onclick="showTab('home')">홈</button>
-<button onclick="showTab('community')">커뮤니티</button>
-<button onclick="showTab('story')">스토리</button>
-<button onclick="showTab('chat')">채팅</button>
-<button onclick="showTab('letter')">편지</button>
+<button onclick="show('home')">홈</button>
+<button onclick="show('community')">커뮤니티</button>
+<button onclick="show('story')">스토리</button>
+<button onclick="show('chat')">채팅</button>
+<button onclick="show('letter')">편지</button>
+<button onclick="show('live')">라이브</button>
 </div>
 
 <script>
 
-let profile=JSON.parse(localStorage.getItem("profile"))||{name:"팬",badge:"#ff69b4",role:"fan"}
-let posts=JSON.parse(localStorage.getItem("posts"))||[]
-let stories=JSON.parse(localStorage.getItem("stories"))||[]
-let letters=JSON.parse(localStorage.getItem("letters"))||[]
-let chats=JSON.parse(localStorage.getItem("chats"))||{}
-
-function save(){localStorage.setItem("posts",JSON.stringify(posts))
-localStorage.setItem("stories",JSON.stringify(stories))
-localStorage.setItem("letters",JSON.stringify(letters))
-localStorage.setItem("chats",JSON.stringify(chats))
-localStorage.setItem("profile",JSON.stringify(profile))
+let posts=[
+{
+author:"채채",
+date:"2026.02.15",
+content:"드디어 오늘, 나의 데뷔날 💜",
+comments:["hi","응원해!"]
 }
+];
 
-function showTab(id){
-document.querySelectorAll(".container>div").forEach(e=>e.classList.add("hidden"))
-document.getElementById(id).classList.remove("hidden")
-}
-
-function editProfile(){
-let name=prompt("이름",profile.name)
-let badge=prompt("뱃지 색",profile.badge)
-profile.name=name
-profile.badge=badge
-save()
-}
-
-function logout(){alert("로그아웃 (기능형)")}
-
-function toggleWrite(){document.getElementById("writeBox").classList.toggle("hidden")}
-
-function addPost(){
-let text=document.getElementById("postText").value
-let img=document.getElementById("postImage").files[0]
-let reader=new FileReader()
-reader.onload=function(){
-posts.unshift({text, img:reader.result, author:profile})
-save()
-renderPosts()
-}
-if(img)reader.readAsDataURL(img)
-else{posts.unshift({text, author:profile});save();renderPosts()}
+function show(id){
+document.querySelectorAll(".container > div").forEach(d=>d.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
 }
 
 function renderPosts(){
-let box=document.getElementById("posts")
-box.innerHTML=""
-posts.forEach(p=>{
-box.innerHTML+=`<div class='card'>
-<b>${p.author.name}</b>
-<span class='badge' style='background:${p.author.badge}'></span>
-<p>${p.text}</p>
-${p.img?`<img src='${p.img}' width='100%'>`:""}
-<button onclick='commentPost()'>댓글</button>
-</div>`
-})
-}
-renderPosts()
-
-function addStory(){
-let img=document.getElementById("storyImg").files[0]
-let title=document.getElementById("storyTitle").value
-let reader=new FileReader()
-reader.onload=function(){
-stories.unshift({title,img:reader.result})
-save()
-renderStories()
-}
-reader.readAsDataURL(img)
+let box=document.getElementById("posts");
+box.innerHTML="";
+posts.forEach((p,i)=>{
+box.innerHTML+=`
+<div class="card">
+<b>${p.author}</b> ${p.date}
+<p>${p.content}</p>
+<button onclick="toggleComment(${i})">댓글</button>
+<div id="comment${i}" class="hidden comment-box">
+${p.comments.map(c=>`<div>${c}</div>`).join("")}
+<input id="commentInput${i}">
+<button onclick="addComment(${i})">등록</button>
+</div>
+</div>
+`;
+});
 }
 
-function renderStories(){
-let box=document.getElementById("storyList")
-box.innerHTML=""
-stories.forEach(s=>{
-box.innerHTML+=`<div class='card'>
-<img src='${s.img}' class='story-img'>
-<h4>${s.title}</h4>
-</div>`
-})
-}
-renderStories()
-
-function sendChat(){
-let msg=document.getElementById("chatInput").value
-if(!chats.room)chats.room=[]
-chats.room.push({msg,role:profile.role})
-save()
-renderChat()
+function toggleComment(i){
+document.getElementById("comment"+i).classList.toggle("hidden");
 }
 
-function renderChat(){
-let box=document.getElementById("chatBox")
-box.innerHTML=""
-chats.room?.forEach(c=>{
-box.innerHTML+=`<div class='chat-msg ${c.role==="artist"?"left":"right"}'>${c.msg}</div>`
-})
+function addComment(i){
+let val=document.getElementById("commentInput"+i).value;
+posts[i].comments.push(val);
+renderPosts();
+}
+
+renderPosts();
+
+function openChat(){
+show("chatRoom");
+}
+
+function backChat(){
+show("chat");
+}
+
+function sendMessage(){
+let msg=document.getElementById("chatInput").value;
+let box=document.getElementById("chatMessages");
+box.innerHTML+=`<div class="chat-bubble-right">${msg}</div>`;
 }
 
 function sendLetter(){
-letters.unshift({text:document.getElementById("letterText").value,from:profile.name})
-save()
-renderLetters()
+alert("편지 전송 완료 (팬만 가능 설정 가능)");
 }
 
-function renderLetters(){
-let box=document.getElementById("letterList")
-box.innerHTML=""
-letters.forEach(l=>{
-box.innerHTML+=`<div class='card'><b>${l.from}</b><p>${l.text}</p></div>`
-})
+function enterLive(){
+show("liveRoom");
 }
-renderLetters()
 
-function changeHomeImage(e){
-let reader=new FileReader()
-reader.onload=function(){
-document.getElementById("homeImage").src=reader.result
+function exitLive(){
+show("live");
 }
-reader.readAsDataURL(e.target.files[0])
+
+function sendLive(){
+let msg=document.getElementById("liveInput").value;
+let box=document.getElementById("liveChat");
+box.innerHTML+=`<div style="color:white">${msg}</div>`;
 }
 
 </script>
 </body>
 </html>
+
